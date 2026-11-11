@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs — Switch Themes Studio</title>
+<link rel="icon" href="img/icon.png"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/galaxy.css"><link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+</head>
+<body class="galaxy"><div class="stars"></div><div class="stars s2"></div>
+<header id="nav"></header>
+<main class="wrap">
+  <div class="tabs2" id="tabs"></div>
+  <article class="gx-card doc" id="doc"><p class="small">…</p></article>
+</main>
+<script>
+// Version, changelog, README et licence — en anglais ou en français selon la langue choisie.
+const fr = STS.lang === 'fr', T = (en, f) => fr ? f : en;
+const TABS = {
+  version: T('Version', 'Version'), changelog: 'Changelog', readme: 'README', license: T('License', 'Licence'),
+};
+const FILES = { changelog: T('CHANGELOG.md', 'CHANGELOG.fr.md'), readme: T('README.md', 'README.fr.md'), license: T('LICENSE', 'LICENSE.fr.md') };
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' : ' + r.status); return r.text(); });
+
+async function show() {
+  const tab = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'version', doc = document.getElementById('doc');
+  document.getElementById('tabs').innerHTML = Object.entries(TABS).map(([k, l]) => `<a href="#${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('');
+  try {
+    if (tab === 'version') {
+      const [v, cl] = await Promise.all([get('VERSION'), get(FILES.changelog)]), date = (cl.match(/^## \[[^\]]+\]\s*[—-]\s*(\S+)/m) || [])[1] || '';
+      doc.innerHTML = md(T(
+`# Switch Themes Studio ${v.trim()}
+Released ${date}. [All versions and downloads](https://github.com/${STS.repo}/releases)
+
+## Downloads
+- [Installer (Windows 10/11)](${STS.setup}) — installs for your user only, no administrator rights needed.
+- [Portable .exe](${STS.portable}) — run it from anywhere, nothing installed.
+- [Online editor](create.html) — same theme creator, in your browser.
+
+## Updates
+When the Windows app starts, it checks the latest release on GitHub. If a newer version is available, it shows a notification with the release notes and offers to **download and install it for you**; the app then restarts on the new version. Without an Internet connection, nothing happens and the app works normally.
+
+## Versioning
+Semantic versioning — MAJOR.MINOR.PATCH: MAJOR for breaking changes, MINOR for new features, PATCH for fixes. The website and the app share the same version and the same changelog.`,
+`# Switch Themes Studio ${v.trim()}
+Publiée le ${date}. [Toutes les versions et téléchargements](https://github.com/${STS.repo}/releases)
+
+## Téléchargements
+- [Installateur (Windows 10/11)](${STS.setup}) — installation pour votre utilisateur seulement, sans droits administrateur.
+- [.exe portable](${STS.portable}) — se lance de n'importe où, rien n'est installé.
+- [Éditeur en ligne](create.html) — le même créateur de thèmes, dans votre navigateur.
+
+## Mises à jour
+Au démarrage, l'application Windows consulte la dernière version publiée sur GitHub. Si une version plus récente existe, elle affiche une notification avec les nouveautés et propose de **la télécharger et l'installer pour vous** ; l'application redémarre ensuite sur la nouvelle version. Sans connexion Internet, rien ne se passe et l'application fonctionne normalement.
+
+## Numérotation
+Versionnement sémantique — MAJEUR.MINEUR.CORRECTIF : MAJEUR pour les changements incompatibles, MINEUR pour les nouveautés, CORRECTIF pour les corrections. Le site et l'application partagent la même version et le même changelog.`));
+    } else if (tab === 'license') {
+      const txt = await get(FILES.license);
+      doc.innerHTML = fr ? md(txt) + '<p class="small"><a href="#license" onclick="localStorage.setItem(\'sts-lang\',\'en\');location.reload()">Texte officiel complet (anglais)</a></p>'
+        : '<h2>License — GNU GPL v3.0</h2><div class="license"></div><p class="small">The community layouts in <code>layouts/</code> are distributed under the Mozilla Public License 2.0 (ThemezerNX/Layouts).</p>';
+      if (!fr) doc.querySelector('.license').textContent = txt;
+    } else doc.innerHTML = md(await get(FILES[tab]));
+  } catch (e) { doc.innerHTML = `<p class="warn">${e.message}</p>`; }
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

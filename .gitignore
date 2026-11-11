@@ -1,0 +1,11 @@
+Build/vendor/node_modules/
+Build/dist/
+Sources/App/bin/
+Sources/App/obj/
+
+Sources/Editor/node_modules/
+Sources/Editor/.nuxt/
+Sources/Editor/.output/
+Build/site/
+.claude/
+Sources/Editor/

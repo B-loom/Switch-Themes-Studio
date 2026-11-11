@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SwitchThemeStudio</AssemblyName>
+    <RootNamespace>STS</RootNamespace>
+    <ApplicationIcon>..\..\Assets\icon.ico</ApplicationIcon>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\..\..\VERSION').Trim())</Version>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+    <!-- Interface web embarquée dans l'exe (servie sur https://app.local/). -->
+    <EmbeddedResource Include="..\Web\**\*" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\Assets\layouts\**\*" LogicalName="layouts/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\VERSION" LogicalName="web/VERSION" />
+    <EmbeddedResource Include="..\..\CHANGELOG.fr.md" LogicalName="web/CHANGELOG.md" />
+  </ItemGroup>
+</Project>
